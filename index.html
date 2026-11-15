@@ -284,7 +284,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 
 <script>
 /* ============ DATA ============ */
-const BUILD="2026-11-09a";
+const BUILD="2026-11-15a";
 const KEY="aekck:v2", LKEY="aekck:look";
 const ACTS=[["FG","Full game"],["PG","Partial game"],["PG+T","Partial game + training"],["TR","Training session"],["OFF","Day off"],["TEST","Isolated re-test"],["INJ","Injured / unavailable"]];
 const ACT_LABEL=Object.fromEntries(ACTS);
@@ -402,13 +402,12 @@ function avgByAct(t,codes){ const v=t.filter(x=>codes.includes(x.act)).map(x=>x.
 /* Team-sheet order everywhere: keepers first, then defence, midfield, attack, and inside
    each line by shirt number. A player without a number goes last in his line. */
 const POSORD={GK:0,DEF:1,MID:2,FWD:3};
+/* 15.11.2026 (Goran): players are listed alphabetically everywhere, it is faster to find a name when typing values. */
 function squadCmp(a,b){
-  const pa=POSORD[a.pos]==null?4:POSORD[a.pos], pb=POSORD[b.pos]==null?4:POSORD[b.pos];
-  if(pa!==pb) return pa-pb;
+  const c=String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base"});
+  if(c) return c;
   const na=parseInt(a.num,10), nb=parseInt(b.num,10);
-  const ia=isNaN(na)?999:na, ib=isNaN(nb)?999:nb;
-  if(ia!==ib) return ia-ib;
-  return String(a.name||"").localeCompare(String(b.name||""));
+  return (isNaN(na)?999:na)-(isNaN(nb)?999:nb);
 }
 function activePlayers(){ return S.players.filter(p=>p.active!==false).sort(squadCmp); }
 function lastDrawDate(){ return S.tests.length?S.tests.map(t=>t.date).sort().pop():null; }
@@ -843,7 +842,8 @@ function renderNav(){
   document.getElementById("sidenav").innerHTML=SECT.map(([title,items],i)=>
     '<div class="sect'+(i===0?" first":"")+'">'+title+'</div>'+items.map(([k,lb,ic])=>
       '<button class="navbtn '+(route===k?"on":"")+'" data-r="'+k+'">'+ic+lb+dot(k)+'</button>').join("")).join("");
-  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>go(b.dataset.r));
+  /* only the menu buttons: the RMSSD inputs also carry data-r, and binding them sent the user back to the first screen after one value */
+  document.querySelectorAll("#tabs [data-r],#sidenav [data-r]").forEach(b=>b.onclick=()=>go(b.dataset.r));
 }
 function go(r,pid){ route=r; if(pid) curPid=pid; render(); document.getElementById("scroll").scrollTop=0; }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),2200); }
@@ -1156,7 +1156,7 @@ function vHrvEntry(){
       save(); mark("hrv",hentry.date+"|"+pid); upd(); renderNav();
     };
     ri.addEventListener("input",commit); hi.addEventListener("input",commit);
-    ri.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const all=[...document.querySelectorAll("[data-r]")]; const i=all.indexOf(ri); if(all[i+1]) all[i+1].focus(); else ri.blur(); } });
+    ri.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const all=[...document.querySelectorAll(".hrow [data-r]")]; const i=all.indexOf(ri); if(all[i+1]) all[i+1].focus(); else ri.blur(); } });
   });
   document.getElementById("hDone").onclick=()=>go("hrv");
 }
