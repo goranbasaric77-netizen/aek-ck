@@ -284,7 +284,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 
 <script>
 /* ============ DATA ============ */
-const BUILD="2026-11-15a";
+const BUILD="2026-11-27a";
 const KEY="aekck:v2", LKEY="aekck:look";
 const ACTS=[["FG","Full game"],["PG","Partial game"],["PG+T","Partial game + training"],["TR","Training session"],["OFF","Day off"],["TEST","Isolated re-test"],["INJ","Injured / unavailable"]];
 const ACT_LABEL=Object.fromEntries(ACTS);
@@ -296,7 +296,9 @@ const ROSTER=[
  ["8","Gacinovic","MID"],["9","Jovic","FWD"],["10","Zubkov","FWD"],["11","Koita","FWD"],["12","Rota","DEF"],
  ["14","Majer","MID"],["15","Georgiev","DEF"],["16","Ariaga","DEF"],["17","Kaloskamis","FWD"],["18","Marin","MID"],
  ["20","Mantalos","MID"],["21","Vida","DEF"],["25","Varga","FWD"],["27","Vitalis","FWD"],["44","Relvas","DEF"],
- ["57","Christakopoulos","MID"],["80","Sahabo","MID"],["90","Zine","FWD"],["99","Argyriou","FWD"],["","Likogiannis","DEF"]
+ ["57","Christakopoulos","MID"],["80","Sahabo","MID"],["90","Zine","FWD"],["99","Argyriou","FWD"],["","Likogiannis","DEF"],
+ /* 27.11.2026: Joao Mario was missing from the list. New names go at the END, so ids p1..p28 never move. */
+ ["","Joao Mario","FWD"]
 ];
 const DEF_SET={elev:1.5,high:2.0,hrvSwc:0.5,hrvWin:28,hrvRoll:7,cvHigh:8,scale:20,by:""};
 function freshState(){
@@ -324,6 +326,8 @@ function migrate(o){
   o.settings=Object.assign({},DEF_SET,o.settings||{});
   o.baseline=o.baseline||{}; o.tests=o.tests||[]; o.hrv=o.hrv||[];
   o.players=(o.players||freshState().players).map(p=>Object.assign({ts:0},p));
+  /* a player added to ROSTER later (p29 Joao Mario) reaches devices that already hold a saved squad list */
+  freshState().players.forEach(p=>{ if(!o.players.some(x=>x.id===p.id)) o.players.push(Object.assign({},p)); });
   o.tests.forEach(t=>{ if(!t.id) t.id=t.date+"_"+t.pid; });
   o.hrv.forEach(h=>{ if(!h.id) h.id=h.date+"_"+h.pid; });
   delete o.sync; delete o.token;
